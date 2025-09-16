@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Sign Up</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            width: 300px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"], input[type="password"], input[type="email"] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            border: none;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .switch {
+            text-align: center;
+            margin-top: 10px;
+            cursor: pointer;
+            color: #007bff;
+        }
+        .switch:hover {
+            text-decoration: underline;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="loginForm">
+            <h2>Login</h2>
+            <input type="text" id="loginUsername" placeholder="Username" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button onclick="login()">Login</button>
+            <div class="switch" onclick="showSignUp()">Don't have an account? Sign Up</div>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div id="signUpForm" class="hidden">
+            <h2>Sign Up</h2>
+            <input type="text" id="signUpUsername" placeholder="Username" required>
+            <input type="email" id="signUpEmail" placeholder="Email" required>
+            <input type="password" id="signUpPassword" placeholder="Password" required>
+            <button onclick="signUp()">Sign Up</button>
+            <div class="switch" onclick="showLogin()">Already have an account? Login</div>
+        </div>
+    </div>
+
+    <script>
+        // Predefined users
+        const predefinedUsers = [
+            { username: "Rehan", password: "12345" },
+            { username: "Ali", password: "password123" },
+            { username: "Sara", password: "abc123" }
+        ];
+
+        // Get users from localStorage or predefined
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('users')) || predefinedUsers;
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Show forms
+        function showSignUp() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('signUpForm').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('signUpForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+        }
+
+        // Login
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            const users = getUsers();
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if(user){
+                alert("Login successful! Welcome " + user.username);
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                window.location.href = 'home.html'; // Redirect to home page
+            } else {
+                alert("Invalid username or password!");
+            }
+        }
+
+        // Sign Up
+        function signUp() {
+            const username = document.getElementById('signUpUsername').value.trim();
+            const email = document.getElementById('signUpEmail').value.trim();
+            const password = document.getElementById('signUpPassword').value.trim();
+
+            if(!username || !email || !password){
+                alert('Please fill all fields!');
+                return;
+            }
+
+            let users = getUsers();
+
+            if(users.find(u => u.username === username)){
+                alert('Username already exists!');
+                return;
+            }
+
+            users.push({ username, email, password });
+            saveUsers(users);
+            alert('Sign Up successful! Please login.');
+            showLogin();
+        }
+    </script>
+</body>
+</html>

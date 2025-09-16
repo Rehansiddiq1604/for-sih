@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tourist Safety Dashboard</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; display: flex; height: 100vh; }
+    #map { width: 70%; height: 100%; }
+    #alerts { width: 30%; height: 100%; overflow-y: auto; padding: 15px; background: #f9f9f9; border-left: 2px solid #ddd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px; border: 1px solid #ccc; text-align: left; font-size: 14px; }
+    th { background: #007bff; color: white; }
+    .pending { background: #fff3cd; }
+    .resolved { background: #d4edda; }
+    .critical { background: #f8d7da; }
+    h2 { margin-top: 0; }
+    .summary { margin-bottom: 10px; }
+    .summary span { margin-right: 15px; font-weight: bold; }
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      #map, #alerts { width: 100%; height: 50vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Map Section -->
+  <div id="map"></div>
+
+  <!-- Alerts Section -->
+  <div id="alerts">
+    <h2>🚨 Alerts</h2>
+    <div class="summary">
+      <!-- Summary counts dynamically populated -->
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Tourist</th>
+          <th>Location</th>
+          <th>Type</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="alertTable">
+        <!-- Alerts inserted by JS -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Initialize map
+    const map = L.map('map').setView([20.5937, 78.9629], 5); // India center
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Tourist data
+    const tourists = [
+      { id: 'T001', name: 'Rehan', lat: 28.6129, lng: 77.2295, status: 'Pending', location: 'Red Fort' },
+      { id: 'T002', name: 'Dhana', lat: 18.9220, lng: 72.8347, status: 'Critical', location: 'Elephanta Caves' },
+      { id: 'T003', name: 'Paul', lat: 27.1751, lng: 78.0421, status: 'Resolved', location: 'Taj Mahal' }
+    ];
+
+    // Populate summary dynamically
+    const summaryDiv = document.querySelector('.summary');
+    summaryDiv.innerHTML = `
+      <span>Total Tourists: ${tourists.length}</span>
+      <span>Active Alerts: ${tourists.filter(t => t.status !== 'Resolved').length}</span>
+      <span>Resolved: ${tourists.filter(t => t.status === 'Resolved').length}</span>
+    `;
+
+    // Populate alerts table & add markers
+    const tableBody = document.getElementById('alertTable');
+    tourists.forEach(t => {
+      // Table row
+      const row = document.createElement('tr');
+      row.className = t.status.toLowerCase();
+      row.id = `alert-${t.name}`;
+      row.innerHTML = `
+        <td>${t.name}</td>
+        <td>${t.location}</td>
+        <td>${t.status === 'Resolved' ? 'ID Verified' : 'Geo-fence/Emergency'}</td>
+        <td>${t.status}</td>
+      `;
+      tableBody.appendChild(row);
+
+      // Map marker
+      const marker = L.marker([t.lat, t.lng]).addTo(map);
+      marker.bindPopup(`<b>${t.name}</b><br>ID: ${t.id}<br>Status: ${t.status}<br>Location: ${t.location}`);
+      marker.on('click', () => highlightAlert(t.name));
+    });
+
+    // Highlight alert on marker click
+    function highlightAlert(name) {
+      tourists.forEach(t => document.getElementById(`alert-${t.name}`).style.backgroundColor = '');
+      const row = document.getElementById(`alert-${name}`);
+      if(row) {
+        row.style.backgroundColor = '#ffd700';
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // Optional: Add a sample geo-fence polygon
+    const restrictedZone = L.polygon([
+      [28.614, 77.225],
+      [28.618, 77.225],
+      [28.618, 77.230],
+      [28.614, 77.230]
+    ], { color: 'red', fillOpacity: 0.2 }).addTo(map);
+    restrictedZone.bindPopup("Restricted Zone");
+
+  </script>
+</body>
+</html>
